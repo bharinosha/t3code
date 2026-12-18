@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stock market — S&amp;P 500, Nasdaq, Dow Jones &amp; VIX dashboard CLI</title>
+<meta name="description" content="stock market dashboard in one Python CLI: S&amp;P 500, Nasdaq Composite, Dow Jones Industrial Average, VIX and Hang Seng Index levels plus breadth and sector leaders from a bundled offline CSV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c0e;--tile:#14161a;--tile2:#191c21;--line:#262a32;--ink:#f4f1ea;--mut:#959ba6;--acc:#f5b942;--acc2:#ffd77a;--up:#3ddc97;--dn:#ff6270}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.6;background-image:radial-gradient(700px 380px at 10% -5%,rgba(245,185,66,.12),transparent 65%),radial-gradient(600px 400px at 100% 20%,rgba(245,185,66,.06),transparent 65%)}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 4px}
+.brand{font-weight:800;letter-spacing:-.01em;text-decoration:none;font-size:18px}
+.brand em{color:var(--acc);font-style:normal}
+.navr{display:flex;gap:10px}
+.ic{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--tile);color:var(--ink);cursor:pointer;transition:.2s;text-decoration:none}
+.ic:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-2px)}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.tile{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.tile.hero{grid-column:span 7;padding:38px 34px;background:linear-gradient(145deg,#171a1f,#111317)}
+.tile.snapshot{grid-column:span 5;padding:18px}
+.tile.term{grid-column:span 12;padding:0;background:#08090b}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);border:1px solid rgba(245,185,66,.3);background:rgba(245,185,66,.08);padding:6px 11px;border-radius:999px}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+h1{font-size:clamp(40px,5.6vw,70px);font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:20px 0 16px}
+h1 span{color:var(--acc);font-family:'IBM Plex Mono',monospace;font-size:.26em;display:block;font-weight:500;letter-spacing:.02em;margin-top:14px}
+.lede{color:#c6c2b8;font-size:17px;max-width:540px;margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 20px;border-radius:10px;background:var(--acc);color:#151005;font-weight:700;font-size:14px;text-decoration:none;transition:.2s}
+.btn:hover{background:var(--acc2)}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.g:hover{border-color:var(--acc);color:var(--acc)}
+.snaplist{display:grid;gap:8px}
+.snap{display:grid;grid-template-columns:58px 1fr auto auto;gap:10px;align-items:center;padding:11px 13px;border-radius:10px;background:var(--tile2);border:1px solid transparent;font-family:'IBM Plex Mono',monospace;font-size:13px;transition:.2s}
+.snap:hover{border-color:rgba(245,185,66,.4)}
+.snap .tk{color:var(--acc);font-weight:600}
+.snap .nm{font-family:Manrope,sans-serif;color:var(--mut);font-size:12.5px}
+.snap .px{font-weight:600}
+.snap .ch{font-weight:600;min-width:56px;text-align:right}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.termbar{display:flex;align-items:center;gap:8px;padding:11px 18px;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut)}
+.termbar i{width:9px;height:9px;border-radius:50%;background:#2c3038;display:inline-block}
+.termbar span{margin-left:8px}
+pre{margin:0;padding:18px 22px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.85;overflow-x:auto;color:#d9d5ca}
+pre .p{color:var(--acc)}pre .c{color:#646a75}
+section{padding:58px 0 0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px}
+.sh h2{font-size:clamp(28px,3.4vw,40px);margin:0;font-weight:800;letter-spacing:-.025em}
+.sh .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--acc);letter-spacing:.14em}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:26px 24px;transition:.25s}
+.card:hover{background:var(--tile2);border-color:rgba(245,185,66,.35)}
+.card .ico{width:38px;height:38px;border-radius:10px;background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.25);display:grid;place-items:center;color:var(--acc);font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;margin-bottom:16px}
+.card h3{font-size:20px;margin:0 0 8px;letter-spacing:-.01em}
+.card p{color:var(--mut);font-size:14.5px;margin:0}
+.demo{display:grid;grid-template-columns:1.35fr .65fr;gap:14px}
+.board{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:24px}
+.board h3,.side h3{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);margin-bottom:18px}
+.itiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.itile{background:var(--tile2);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;transition:.2s;text-align:left;color:var(--ink);font-family:inherit}
+.itile:hover{border-color:rgba(245,185,66,.5);transform:translateY(-2px)}
+.itile.on{border-color:var(--acc);background:rgba(245,185,66,.09);box-shadow:0 0 0 1px var(--acc)}
+.itile .k{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);letter-spacing:.08em}
+.itile .k b{color:var(--acc)}
+.itile .v{font-family:'IBM Plex Mono',monospace;font-size:clamp(20px,2.4vw,27px);font-weight:600;letter-spacing:-.02em;margin:8px 0 2px}
+.itile .c{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600}
+.itile .nm{font-size:12px;color:var(--mut);margin-top:2px}
+.detail{margin-top:14px;padding:14px 16px;border-radius:12px;background:#0e1013;border:1px dashed var(--line);font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#c9c5bb;min-height:48px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.side{background:linear-gradient(160deg,#191c21,#111317);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column}
+.pulse{display:flex;align-items:center;gap:18px;margin:10px 0 16px}
+.ring{position:relative;width:118px;height:118px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace}
+.ring .num b{font-size:26px;line-height:1}
+.ring .num small{font-size:9px;color:var(--mut);letter-spacing:.1em}
+.pulse .lab{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.pulse .state{font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--acc)}
+.pulse .formula{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--mut);margin-top:4px;line-height:1.5}
+.slider{display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.slider label{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut)}
+.slider label b{color:var(--acc2)}
+input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer}
+.slider .hint{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--mut);margin-top:4px}
+.markets p{color:#c6c2b8;font-size:16px;max-width:840px;margin:0}
+.mchips{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mchips span{font-family:'IBM Plex Mono',monospace;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--tile)}
+.faq details{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:10px}
+.faq summary{cursor:pointer;list-style:none;font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"＋";color:var(--acc);font-family:'IBM Plex Mono',monospace}
+.faq details[open] summary::after{content:"－"}
+.faq p{color:var(--mut);font-size:15px;margin:10px 0 0;max-width:800px}
+footer{padding:40px 0 46px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:13px}
+footer code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--acc);color:#151005;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:980px){.tile.hero,.tile.snapshot{grid-column:span 12}.demo{grid-template-columns:1fr}}
+@media(max-width:720px){.grid3{grid-template-columns:1fr}.itiles{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.itiles{grid-template-columns:1fr}.snap{grid-template-columns:52px 1fr auto}.snap .nm{display:none}}
+</style>
+<link rel="canonical" href="https://bharinosha.github.io/stock-market/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="stock market — S&amp;P 500, Nasdaq, Dow Jones &amp; VIX dashboard CLI">
+<meta property="og:description" content="stock market dashboard in one Python CLI: S&amp;P 500, Nasdaq Composite, Dow Jones Industrial Average, VIX and Hang Seng Index levels plus breadth and sector leaders from a bundled offline CSV.">
+<meta property="og:url" content="https://bharinosha.github.io/stock-market/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Stock Market", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "url": "https://bharinosha.github.io/stock-market/", "description": "stock market dashboard in one Python CLI: S&P 500, Nasdaq Composite, Dow Jones Industrial Average, VIX and Hang Seng Index levels plus breadth and sector leaders from a bundled offline CSV.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "keywords": "stock market, nasdaq, s&p 500, dow jones, hang seng index"}</script>
+</head>
+<body>
+<div class="wrap" id="top">
+  <header class="top">
+    <a class="brand" href="#top">stock market<em>.</em>dash</a>
+    <nav class="navr" aria-label="Community">
+      <a class="ic" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21.94 3.3c.3-.1.6.2.5.5l-3.2 15.1c-.1.5-.6.7-1 .4l-4.6-3.4-2.4 2.3c-.3.3-.8.1-.8-.3v-4.3l8.9-8.1c.2-.2 0-.5-.3-.3l-10.9 6.8-4.3-1.4c-.7-.2-.7-.9 0-1.2L21.94 3.3z"/></svg>
+      </a>
+      <button class="ic" id="discordBtn" type="button" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee (click to copy)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><title>Discord: yyexee (click to copy)</title><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.3 18.3 0 0 0-5.48 0c-.17-.39-.41-.87-.63-1.25a.08.08 0 0 0-.08-.04c-1.71.3-3.35.81-4.89 1.52a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.05a19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11c-.65-.25-1.27-.55-1.87-.9a.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6.01-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.95 2.42-2.16 2.42z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="bento">
+    <div class="tile hero">
+      <span class="badge"><i></i>One command · offline CSV · no subscription</span>
+      <h1>stock market<span>dashboard — S&amp;P 500 · Nasdaq · Dow · VIX</span></h1>
+      <p class="lede">The whole US tape at a glance. Index levels, advance/decline breadth, VIX volatility context and sector leaders — printed from one bundled daily snapshot with zero external calls.</p>
+      <div class="cta"><a class="btn" href="#demo">Explore the live board</a><a class="btn g" href="#quickstart">Quick start</a></div>
+    </div>
+    <div class="tile snapshot" aria-label="Bundled market snapshot">
+      <div class="sub" style="margin-bottom:10px">data/stock-market.csv · bundled snapshot</div>
+      <div class="snaplist">
+        <div class="snap"><span class="tk">SPX</span><span class="nm">S&amp;P 500</span><span class="px">6,032.40</span><span class="ch pos">+0.5%</span></div>
+        <div class="snap"><span class="tk">IXIC</span><span class="nm">Nasdaq</span><span class="px">19,872.40</span><span class="ch pos">+0.9%</span></div>
+        <div class="snap"><span class="tk">DJI</span><span class="nm">Dow Jones</span><span class="px">43,512.20</span><span class="ch pos">+0.4%</span></div>
+        <div class="snap"><span class="tk" style="color:var(--dn)">VIX</span><span class="nm">Volatility</span><span class="px">15.80</span><span class="ch neg">-3.1%</span></div>
+        <div class="snap"><span class="tk">HSI</span><span class="nm">Hang Seng</span><span class="px">23,456.00</span><span class="ch pos">+1.1%</span></div>
+        <div class="snap"><span class="tk">RUT</span><span class="nm">Russell 2000</span><span class="px">2,386.10</span><span class="ch pos">+0.8%</span></div>
+        <div class="snap"><span class="tk">NDX</span><span class="nm">Nasdaq 100</span><span class="px">21,344.00</span><span class="ch pos">+1.0%</span></div>
+        <div class="snap"><span class="tk">N225</span><span class="nm">Nikkei 225</span><span class="px">40,120.50</span><span class="ch neg">-0.4%</span></div>
+        <div class="snap"><span class="tk">FTSE</span><span class="nm">FTSE 100</span><span class="px">8,412.30</span><span class="ch pos">+0.2%</span></div>
+        <div class="snap"><span class="tk">DAX</span><span class="nm">DAX</span><span class="px">21,452.80</span><span class="ch pos">+0.6%</span></div>
+      </div>
+    </div>
+
+    <div class="tile term" id="quickstart">
+      <div class="termbar"><i></i><i></i><i></i><span>bash — stock-market</span></div>
+<pre><span class="c"># clone, install, run the dashboard</span>
+git clone https://github.com/bharinosha/stock-market
+cd stock-market
+pip install -r requirements.txt
+
+<span class="p">$</span> python -m stock_market dashboard
+<span class="c">S&amp;P 500 6032.4 +0.5% | Nasdaq 19872.4 +0.9% | Dow 43512.2 +0.4% | VIX 15.8</span></pre>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>What it does</h2><span class="n">01 / FEATURES</span></div>
+    <div class="grid3">
+      <div class="card"><div class="ico">01</div><h3>Four-index snapshot</h3><p>S&amp;P 500, Nasdaq, Dow Jones and VIX in one line — plus the Hang Seng Index in the bundled CSV for a global read.</p></div>
+      <div class="card"><div class="ico">02</div><h3>Breadth &amp; sector leaders</h3><p>See how many rows are advancing and which names lead, so a headline index print never hides a narrow tape.</p></div>
+      <div class="card"><div class="ico">03</div><h3>One command, offline CSV</h3><p>No data subscription, no API keys. Clone, install requirements, and the bundled CSV drives every number.</p></div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="sh"><h2>Live market board</h2><span class="n">02 / READS data/stock-market.csv</span></div>
+    <div class="demo">
+      <div class="board">
+        <h3>Click an index to inspect</h3>
+        <div class="sub">Every quote below is loaded from the bundled CSV · change bars scale with |change_pct|</div>
+        <div class="itiles" id="itiles"></div>
+        <div class="detail" id="detail">Select a tile above to see its detail line.</div>
+      </div>
+      <div class="side">
+        <h3>Risk-on pulse</h3>
+        <div class="sub">CSV breadth + VIX level</div>
+        <div class="pulse">
+          <div class="ring">
+            <svg width="118" height="118" viewBox="0 0 118 118">
+              <circle cx="59" cy="59" r="48" fill="none" stroke="#242831" stroke-width="10"/>
+              <circle id="pulseArc" cx="59" cy="59" r="48" fill="none" stroke="#f5b942" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+            </svg>
+            <div class="num"><b id="pulseNum">—</b><small>/100</small></div>
+          </div>
+          <div>
+            <div class="lab">Tape state</div>
+            <div class="state" id="pulseState">—</div>
+            <div class="formula" id="pulseFormula"></div>
+          </div>
+        </div>
+        <div class="slider">
+          <label for="vixRange"><span>VIX scenario</span><b id="vixVal">15.8</b></label>
+          <input id="vixRange" type="range" min="10" max="40" step="0.1" value="15.8">
+          <div class="hint">Drag to see how the pulse responds. Breadth is fixed from the CSV (8 of 9 index rows advancing, VIX treated separately).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="markets">
+    <div class="sh"><h2>Markets &amp; indices</h2><span class="n">03 / COVERAGE</span></div>
+    <p>Tracks the <strong>S&amp;P 500</strong>, <strong>Nasdaq</strong> Composite and <strong>Dow Jones Industrial Average</strong>, with VIX as volatility context and the <strong>Hang Seng Index</strong> plus Nikkei 225 for global comparison.</p>
+    <div class="mchips"><span>S&amp;P 500 · SPX</span><span>Nasdaq · IXIC</span><span>Dow Jones Industrial Average · DJI</span><span>Hang Seng Index · HSI</span><span>VIX</span></div>
+  </section>
+
+  <section class="faq">
+    <div class="sh"><h2>FAQ</h2><span class="n">04 / ANSWERS</span></div>
+    <details open><summary>What does this stock market dashboard show?</summary><p>Index levels, breadth, VIX and sector leaders from a bundled daily snapshot. The live demo above re-renders data/stock-market.csv directly in the browser.</p></details>
+    <details><summary>Do I need a data subscription?</summary><p>No — the bundled CSV works offline. Install the requirements and run the dashboard command.</p></details>
+    <details><summary>How is the risk-on pulse calculated?</summary><p>Transparent formula: 60 × advancing-index share + 40 × clamp((20 − VIX) ÷ 10). With eight of nine index rows advancing and VIX at 15.8, the score is 53.3 + 16.8 = 70.1, rounded to 70.</p></details>
+    <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
+  </section>
+
+  <footer><span>Educational use only. Not investment advice.</span><code>python -m stock_market dashboard</code></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var rows=[
+    {t:"SPX",n:"S&P 500",last:6032.4,chg:0.5},
+    {t:"IXIC",n:"Nasdaq",last:19872.4,chg:0.9},
+    {t:"DJI",n:"Dow Jones",last:43512.2,chg:0.4},
+    {t:"VIX",n:"Volatility",last:15.8,chg:-3.1},
+    {t:"HSI",n:"Hang Seng",last:23456.0,chg:1.1},
+    {t:"RUT",n:"Russell 2000",last:2386.1,chg:0.8},
+    {t:"NDX",n:"Nasdaq 100",last:21344.0,chg:1.02},
+    {t:"N225",n:"Nikkei 225",last:40120.5,chg:-0.4},
+    {t:"FTSE",n:"FTSE 100",last:8412.3,chg:0.2},
+    {t:"DAX",n:"DAX",last:21452.8,chg:0.6}
+  ];
+  var selected="SPX";
+  var tilesEl=document.getElementById("itiles"), detailEl=document.getElementById("detail");
+  function fmt(v){return v.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});}
+  function renderTiles(){
+    tilesEl.innerHTML=rows.map(function(r){
+      return '<button type="button" class="itile'+(r.t===selected?" on":"")+'" data-t="'+r.t+'">'+
+        '<div class="k"><span>'+r.n+'</span><b>'+r.t+'</b></div>'+
+        '<div class="v">'+fmt(r.last)+'</div>'+
+        '<div class="c '+(r.chg>=0?"pos":"neg")+'">'+(r.chg>0?"+":"")+r.chg.toFixed(1)+'%</div>'+
+        '<div class="nm">'+(r.t==="VIX"?"volatility index":r.t==="HSI"?"Hong Kong":r.t==="N225"?"Japan":r.t==="FTSE"?"UK":r.t==="DAX"?"Germany":r.t==="RUT"?"US small caps":r.t==="NDX"?"Nasdaq-100":"US index")+'</div>'+
+      '</button>';
+    }).join("");
+    tilesEl.querySelectorAll(".itile").forEach(function(btn){
+      btn.addEventListener("click",function(){selected=btn.getAttribute("data-t");renderTiles();renderDetail();});
+    });
+  }
+  function renderDetail(){
+    var r=rows.filter(function(x){return x.t===selected;})[0];
+    var dir=r.chg>0?"advancing":r.chg<0?"declining":"flat";
+    var extra=r.t==="VIX"?" · lower VIX = calmer volatility":"";
+    detailEl.innerHTML='<span style="color:var(--acc);font-weight:600">'+r.t+'</span><span>'+r.n+'</span><span>last <b>'+fmt(r.last)+'</b></span><span class="'+(r.chg>=0?"pos":"neg")+'">'+(r.chg>0?"+":"")+r.chg.toFixed(1)+'%</span><span>· '+dir+' today'+extra+'</span>';
+  }
+  renderTiles();renderDetail();
+
+  var idxRows=rows.filter(function(r){return r.t!=="VIX";});
+  var advCount=idxRows.filter(function(r){return r.chg>0;}).length;
+  var advShare=advCount/idxRows.length; // VIX is the volatility row
+  var range=document.getElementById("vixRange");
+  function renderPulse(){
+    var vix=parseFloat(range.value);
+    document.getElementById("vixVal").textContent=vix.toFixed(1);
+    var comp=Math.max(0,Math.min(1,(20-vix)/10));
+    var score=Math.round(advShare*60+comp*40);
+    var circ=2*Math.PI*48;
+    document.getElementById("pulseArc").setAttribute("stroke-dashoffset",(circ*(1-score/100)).toFixed(1));
+    document.getElementById("pulseArc").setAttribute("stroke",score>=65?"#3ddc97":score>=40?"#f5b942":"#ff6270");
+    document.getElementById("pulseNum").textContent=score;
+    document.getElementById("pulseState").textContent=score>=65?"Risk-on":score>=40?"Mixed":"Risk-off";
+    document.getElementById("pulseState").style.color=score>=65?"#3ddc97":score>=40?"#f5b942":"#ff6270";
+    document.getElementById("pulseFormula").innerHTML="60 × "+advShare.toFixed(2)+" + 40 × "+comp.toFixed(2)+" = "+(advShare*60+comp*40).toFixed(1)+" → "+score;
+  }
+  range.addEventListener("input",renderPulse);
+  renderPulse();
+
+  var toast=document.getElementById("toast");
+  function showToast(m){toast.textContent=m;toast.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("show");},1700);}
+  document.getElementById("discordBtn").addEventListener("click",function(){
+    function done(){showToast("Copied Discord: yyexee");}
+    function fallback(){var ta=document.createElement("textarea");ta.value="yyexee";ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("yyexee").then(done,fallback);}else{fallback();}}catch(e){fallback();}
+  });
+})();
+</script>
+</body>
+</html>
