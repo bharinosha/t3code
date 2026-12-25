@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://bharinosha.github.io/t3code/"><img src="docs/assets/banner.svg" alt="t3code" width="100%"></a>
+  <a href="https://bharinosha.github.io/t3code/"><img src="https://github.com/bharinosha/t3code/raw/main/docs/assets/banner.svg" alt="t3code" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://bharinosha.github.io/t3code/"><b>⬆ Essential Tutorial Docs</b></a></p>
