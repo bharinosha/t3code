@@ -23,12 +23,8 @@
 
 ## What it is
 
-Control Claude Code / Codex from your phone or any computer — cloud terminal + scan-to-pair
 
-- Drive Claude Code and Codex running in your terminal from a phone, tablet or any browser
-- Scan a QR / pairing code and take over a running session in 30 seconds
-- Multi-session: watch all your agents from one dashboard
-- Runs locally — session data never leaves your machine
+From mobile browsers or secondary laptops away from a primary workstation, developers use t3code to steer active Codex runners and Claude Code terminal sessions remotely. Bidirectional streaming mirrors live command logs and proposed file diffs in real time; granular approval prompts let operators authorize or reject shell actions safely; and persistent session multiplexing keeps multiple repository workspaces reachable through one t3code dashboard.
 
 ## Quick start
 
