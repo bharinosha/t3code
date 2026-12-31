@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bharinosha.github.io/t3code/sitemap.xml
+Sitemap: https://bharinosha.github.io/t3code/docs/sitemap.xml

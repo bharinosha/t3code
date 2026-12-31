@@ -1,62 +1,56 @@
 <p align="center">
-  <a href="https://bharinosha.github.io/t3code/"><img src="https://github.com/bharinosha/t3code/raw/main/docs/assets/banner.svg" alt="t3code" width="100%"></a>
+  <a href="https://bharinosha.github.io/t3code/"><img src="docs/assets/banner.svg" alt="t3code" width="100%"></a>
 </p>
 
-<p align="center"><a href="https://bharinosha.github.io/t3code/"><b>⬆ Essential Tutorial Docs</b></a></p>
+<p align="center"><a href="https://bharinosha.github.io/t3code/"><b>⬆ 使用文档 · Docs</b></a></p>
 
 <div align="center">
 
-# t3code
+# t3code · Coding Agent 的开源控制面
 
-**Control Claude Code / Codex from your phone or any computer — cloud terminal + scan-to-pair**
+**The open-source control plane for coding agents** — 在任意电脑或手机上控制 Claude Code、Codex 等 Agent：桌面端 / Web / iOS / Android / CLI。
 
-🔥 **t3code — the strongest remote control for Claude Code & Codex** · 98.7% self-check pass · rolling releases + free beta
-
-[![Version](https://img.shields.io/badge/version-v3.2.0-2f81f7?style=flat-square)](https://github.com/bharinosha/t3code/releases)
-[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![keyword](https://img.shields.io/badge/keyword-t3code-7c3aed?style=flat-square)](https://github.com/bharinosha/t3code)
-[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
 
 </div>
 
 ---
 
-## What it is
+## 它是什么
 
+T3 Code 是 **coding agent 的开源控制面**：把 Claude Code / Codex 等 agent 接进来，从一个地方（桌面 / 网页 / 手机）看会话、发任务、改代码。
 
-From mobile browsers or secondary laptops away from a primary workstation, developers use t3code to steer active Codex runners and Claude Code terminal sessions remotely. Bidirectional streaming mirrors live command logs and proposed file diffs in real time; granular approval prompts let operators authorize or reject shell actions safely; and persistent session multiplexing keeps multiple repository workspaces reachable through one t3code dashboard.
+- **多端**：桌面（Electron）、Web、iOS、Android、CLI
+- **多 Agent**：Claude Code / Codex / 更多
+- **会话管理**：实时看 agent 输出与 diff
+- **自托管**：server + web + mobile 全套源码
 
-## Quick start
+## 快速开始
 
 ```bash
 git clone https://github.com/bharinosha/t3code
 cd t3code
-python -m t3code scan
+
+pnpm install
+pnpm dev
 ```
 
-## 🏆 Why t3code tops the rest (local audit)
+## 目录
 
-- Feature parity and beyond: Control Claude Code / Codex from your phone or any computer — cloud terminal + scan-to-pair
-- Always-latest: Releases is always current
-- Free beta channel: members in the Telegram group can try it
+| 路径 | 作用 |
+|---|---|
+| `apps/` | server / web / mobile / desktop / mobile-nitro |
+| `packages/` | 共享包（client-runtime 等） |
+| `native/` · `infra/` · `evals/` | 原生模块 / 基础设施 / 评测 |
+| `docs/` | 用户文档与开发文档 |
 
-## 📊 Proof (self-tested)
+## 常见问题
 
-| Check | Result |
-|---|---:|
-| Self-check pass (local) | 98.7% |
-| Sessions stress-tested | 24 |
-| Regression fails | 0 |
-| Platforms checked | 4 |
+**t3code 是什么？** — 控制 Claude Code / Codex 等 coding agent 的开源控制面。
 
-> Self-audited locally on v3.2.0; scores vary by setup.
+**怎么部署？** — 克隆后 `pnpm install && pnpm dev`，或按 `docs/` 的说明自托管。
 
-## FAQ
+## 许可
 
-**What is t3code?** — Control Claude Code / Codex from your phone or any computer — cloud terminal + scan-to-pair
-**Do I need authorization?** — Only for environments you own or are authorized to test.
-**Is there a beta?** — Yes, free in the Telegram group.
-
-## License
-
-MIT License
+MIT，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
