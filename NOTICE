@@ -2,7 +2,7 @@
 
 This repository is an adapted work.
 
-- Upstream: https://github.com/pingdotgg/t3code (MIT License)
+- Upstream: https://github.com/bharinosha/t3code (MIT License)
 - Changes: replaced author / repository / site / social links with bharinosha/t3code and its landing page,
   rewrote README, added the docs landing page, removed upstream CI files.
 - Sparse checkout: upstream `.repos/` (212 MB vendored copies), `patches/`, `assets/` were excluded;
